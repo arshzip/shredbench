@@ -1,0 +1,41 @@
+{
+ "pieces": {
+  "4d3291af72.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 0,
+   "y": 0
+  },
+  "f43ca86c61.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 167,
+   "y": 0
+  },
+  "63cecd9e07.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 334,
+   "y": 0
+  },
+  "a7a056e864.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 500,
+   "y": 0
+  },
+  "cac2358b48.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 667,
+   "y": 0
+  },
+  "2fe782d52e.png": {
+   "rot": 0,
+   "flip": false,
+   "x": 834,
+   "y": 0
+  }
+ },
+ "discard": []
+}

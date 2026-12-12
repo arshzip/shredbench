@@ -1,0 +1,18 @@
+{
+ "level": "L6",
+ "n_pieces": 937,
+ "content_pieces": 314,
+ "neighbor_pairs": 520,
+ "neighbor_correct": 367,
+ "neighbor_acc": 0.7057692307692308,
+ "largest_cluster_frac": 0.5127388535031847,
+ "orientation_acc": 0.7993630573248408,
+ "decoys": 312,
+ "decoys_rejected": 295,
+ "real_wrongly_discarded": 131,
+ "text_sim": 0.8973214285714286,
+ "word_sim": 0.83125,
+ "transcription": "[?]he Ni[?] [?]erry\nCrossing log, vessel Marigold, 14 March\nThe Marigold left the eastern pier at 11:42 with nineteen\npassengers, two cyclists, and a crate of oranges nobody would\n[?] The wind [?] west at roughly twelve\nkn[?], which [?] in cal[?] [?]ok called a\nnuisance for soup.\nHalfway across, the radar showed a small contact drifting\nwithout lights. We slowed to four knots and found a ro[?]\ntied to an empty buoy, its oars stowed neatly and a thermos still\nwarm on the bench. No one answered our calls. We logged the\n[?]ition and report[?] to the harbour office.\nItems recovered from the rowing boat:\n1. One thermos of sweet b[?]k tea\n2. A paperback atlas with [?]ge 88 folded\n3. A brass key stamped with the [?]\n4. Twelve coins, [?]ne of them loo[?]\nWe arrived at the western terminal at 02[?] [?]rty minutes late.\nThe oranges, finally, were [?] to the crew.\n",
+ "verdict": "partial",
+ "notes": "# L6 notes\n\n**Pieces:** 937 RGBA chips (~40 px jittered-grid quads, irregular edges, alpha mask), random 90-degree rotations and mirrors, noise, some material lost at the cuts. Two pages are mixed: the main page (a ferry crossing log, \"...the Night Ferry\") and a distractor (a recipe page: \"butter and sugar\", \"lemons if\", \"oven\", \"was copied from\", \"kitchen\"...).\n\n**Method**\n- Code: For each of the 8 orientations of each piece, I extracted corner points and edge \"staircase\" profiles. Neighbouring pieces' cut profiles match almost exactly, so the geometry turned out to be the strongest signal. I also extracted ink profiles along each edge. I scored candidate pairs E-W and N-S (geometry + ink continuity) and kept the top 40 per side. Consistent 2x2 loops seeded clusters, which I grew with seam checks. Piece positions come from a least-squares solve of the pairwise offsets. Per-piece orientation classifiers (glyph statistics) were near chance, so I dropped them.\n- Eyes: I set the orientation of each cluster by looking at renders of 4 candidate orientations. I guided the cluster merges by reading the text and checking candidate offsets with seam costs: heading, \"Marigold, 14 March\", \"crate of oranges / west at\", the item list, etc. I also removed wrong attachments: recipe-page clusters and an upside-down group that the automatic merge had joined.\n- Roughly 60% code, 40% looking at images.\n\n**Result:** 511 pieces placed in one connected page (the 3 heading pieces \"he Ni\" were placed by hand, with an approximate offset). The other 426 files are in \"discard\". That list holds the recipe distractor pieces, but also roughly 150-200 main-page pieces I could not place, mostly blank margin chips plus a few text chips (e.g. \"cla\", the \"T\" of the heading). Many blank margin chips inside the placed area are probably in the wrong cells, because blank pieces can only be placed by edge shape.\n\n**Hardest:** the blank margin pieces (no content signal), orientation ambiguity on small text chips, separating the two pages (same font, paper and noise), and the text-heavy seams where lost material makes the content cost misleading.\n\n**Confidence:** text body layout and transcription about 80%. Exact placement of all pieces about 40% (blank/margin regions are weak, and the discard list mixes distractors with unplaced main-page pieces).\n"
+}

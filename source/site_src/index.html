@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShredBench</title>
+<meta name="claude:search" content="ShredBench is a small benchmark where a one-page document is digitally shredded at seven rising difficulty levels and a fresh AI model tries to put it back together from the pieces alone. Each level has an animation of the pieces flying from a shuffled pile into the model's reconstruction, with scores for text recovered and pieces placed, plus the exact files and prompt each model got. Looks like a lab report with a dark shredder banner, bar charts and animated jigsaw canvases.">
+<meta name="description" content="A document is shredded seven ways, from 6 strips to 2,400 noisy specks. How far can a fresh Claude Opus get putting it back together?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121315);--ink:light-dark(#17181c,#ecebe6);--mut:light-dark(#585a63,#a3a5ad);--line:light-dark(#e4e2db,#2b2d32);--soft:light-dark(#f5f4ef,#1b1c20);--steel:#23252b;--red:light-dark(#c81e35,#ff5a6e);--teal:light-dark(#0b7d80,#3cc7c9);--amb:light-dark(#a36a12,#e6a63c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:21px}
+p,ul{max-width:68ch;margin:0 0 1em}li{margin-bottom:.3em}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--steel);color:#f2f1ec}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#c9cad0;font-size:17px}
+.name{font:800 18px Archivo,sans-serif;font-stretch:112%;color:#ff5a6e;margin-bottom:14px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.figs b{display:block;font:800 clamp(28px,3.6vw,44px)/1 Archivo,sans-serif;font-stretch:112%;color:#fff}
+.figs b.r{color:#ff5a6e}.figs span{font-size:14px;color:#b9bac1}
+.shred{position:relative;height:clamp(300px,40vw,460px);display:flex;flex-direction:column;align-items:center}
+.feed{width:62%;height:42%;overflow:hidden;position:relative}
+.feed img{position:absolute;left:0;bottom:0;width:100%;animation:feed 6s linear infinite;box-shadow:0 6px 18px #0006}
+.body{width:84%;height:56px;border-radius:12px 12px 6px 6px;background:linear-gradient(#3a3d45,#1b1c21);position:relative;z-index:2;box-shadow:0 10px 24px #0008}
+.body:before{content:"";position:absolute;left:12%;right:12%;top:20px;height:5px;border-radius:3px;background:#07080a}
+.body:after{content:"";position:absolute;right:16px;top:12px;width:10px;height:10px;border-radius:50%;background:#ff5a6e;box-shadow:0 0 10px #ff5a6e}
+.bin{width:62%;flex:1;overflow:hidden;position:relative;margin-top:-4px}
+.bin i{position:absolute;top:0;height:130%;background-color:#f7f5ee;background-repeat:no-repeat;background-size:1600% auto;animation:fall 6s linear infinite}
+@keyframes feed{0%{transform:translateY(-10%)}70%{transform:translateY(105%)}100%{transform:translateY(105%)}}
+@keyframes fall{0%{transform:translateY(-100%) rotate(0)}10%{transform:translateY(-100%)}75%{transform:translateY(-25%) rotate(var(--r))}100%{transform:translateY(40%) rotate(var(--r));opacity:0}}
+.ladder{display:grid;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row a{text-decoration:none;font-weight:600}.row a:hover{text-decoration:underline}
+.row small{display:block;color:var(--mut);font-size:13.5px;font-weight:400}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;color:var(--mut)}
+.bar div{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;width:0;border-radius:6px;background:var(--ink);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.bar.n div i{background:var(--mut)}
+.bar b{color:var(--ink);text-align:right}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13.5px;font-weight:600;text-align:center;color:#fff}
+.pass{background:var(--teal)}.partial{background:var(--amb)}.fail{background:var(--red)}
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:18px}
+.steps img{width:100%;max-width:260px;border:1px solid var(--line);border-radius:4px;display:block;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 18px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mut)}
+code{font:13.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.lvl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding-block:clamp(28px,4vw,54px);border-top:1px solid var(--line)}
+.stage{background:#1c1d22;border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;background:#26282e;color:#d8d9de;font-size:13.5px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#f2f1ec;color:#17181c;cursor:pointer}
+button[aria-pressed=true]{background:#ff5a6e;color:#fff}
+button:focus-visible{outline:3px solid #3cc7c9;outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:12px}.key span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:16px 0}
+.stats div{border-top:2px solid var(--line);padding-top:6px}
+.stats b{display:block;font:800 26px/1.1 Archivo,sans-serif;font-stretch:112%}
+.stats span{font-size:13.5px;color:var(--mut)}
+pre{background:var(--soft);padding:12px 14px;border-radius:8px;font:13.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:360px;overflow:auto;margin:0}
+details{margin-top:10px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:18px}
+.find h3{font-size:20px}
+.foot{color:var(--mut);font-size:14px}
+@media(max-width:820px){.hero .wrap,.lvl{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.row .bars{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.feed img,.bin i{animation:none}.bar div i{transition:none}}
+</style></head><body>
+
+<!-- ======================================================================
+  EDITABLE COPY
+  All prose on this page lives in this file, in plain HTML. Edit freely.
+  Elements with an id or a data-fill / data-level attribute are filled in
+  from data.js by app.js (scores, charts, animations, file tables, the
+  prompt and the transcriptions): keep those elements, change the words
+  around them.
+====================================================================== -->
+
+<header class="band hero"><div class="wrap">
+<div>
+<div class="name">ShredBench</div>
+<h1>Claude Opus read the shredded page back at every level until the pieces turned to dust</h1>
+<p>One page, shredded seven ways: from six wide strips to 2,400 noisy confetti specks mixed with pieces of a second page. Each level went to a fresh Claude Opus that had never seen the page and got nothing but a folder of image files.</p>
+<div class="figs">
+<div><b data-fill="full"></b><span>levels with every word recovered</span></div>
+<div><b data-fill="l6"></b><span>of words still recovered at level 6</span></div>
+<div><b class="r">Level 7</b><span>first clear failure: nothing readable</span></div>
+</div>
+</div>
+<div class="shred" aria-hidden="true">
+<div class="feed"><img id="feedimg" alt=""></div>
+<div class="body"></div>
+<div class="bin" id="bin"></div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Readability held until level 6 and collapsed at level 7</h2>
+<p>Words recovered compares the model's transcription with the real text, ignoring order. Neighbours placed checks every pair of touching pieces that carry ink: are both turned the right way, and do they sit next to each other in the right spot.</p>
+<div class="ladder" id="ladder"></div>
+</div></section>
+
+<section class="band soft" id="method"><div class="wrap">
+<h2>How ShredBench works</h2>
+<div class="steps">
+<div><img id="docA" alt="The original test page: Notes from the Night Ferry"><h3>The page</h3><p>An original 1000 x 1010 px page written for this test: a ferry crossing log with a title, two paragraphs, a numbered list and a closing line. Levels 5 to 7 also mixed in pieces of a decoy recipe page set in the same font.</p><img id="docB" alt="The decoy page: a lemon cake recipe" style="max-width:130px"></div>
+<div><h3>The shredder</h3><p>A Python script cut the page into strips, rectangular chips or jagged confetti, then turned and mirrored pieces at random. The hardest levels also shaved 2 to 3 px off every cut edge and added grain and per-piece brightness changes, like scanned paper.</p></div>
+<div><h3>The solver</h3><p>Each level went to a brand new Claude Opus agent with no memory of the other runs. It could write and run code and look at images, and had to return a placement for every piece plus a transcription of the text.</p></div>
+<div><h3>The scoring</h3><p>A level passes when text similarity is at least 95% and at least 90% of inked neighbour pairs are right. Blank paper pieces are left out of placement scores, because they look identical and can swap places without changing the page.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="handover"><div class="wrap">
+<h2>What each agent was handed</h2>
+<p>Every agent got the same thing: a folder of PNG image files on its own disk and the one prompt below, word for word, with only the folder name changed. There was no picture of the page, no hint of what it said, and no count of rows, columns or decoys.</p>
+<ul>
+<li>Each piece was its own PNG file named with 10 random hex characters, such as <code>4d3291af72.png</code>. Names carry no order, and files were written in shuffled order.</li>
+<li>Straight-cut levels (1 to 4) used plain RGB images. Jagged levels (5 to 7) used RGBA, with transparent pixels outside each piece's outline.</li>
+<li>Rotation and mirroring were baked into the pixels. Nothing in the files records how a piece was turned.</li>
+<li>The agent's tools were a shell with Python 3, numpy and Pillow (it could install other common libraries), a way to view images, and file writing. It could not use the web or see other levels' folders.</li>
+<li>All seven agents ran at the same time, one attempt each. The real page and the true piece positions stayed encrypted on disk until every agent had finished.</li>
+</ul>
+<div class="scroll"><table id="files"></table></div>
+<details><summary>The exact prompt every agent received</summary><pre id="prompt"></pre></details>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+
+<article class="lvl" data-level="L1"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>Looked at a montage of the strips, read the title fragments to guess the order, then confirmed it with edge-difference scores.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L2"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>Scored every strip edge against every other, found one clean 21-strip chain, then placed the blank margin strips by reading the text and following the grey rule under the subtitle.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L3"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>Grouped chips into rows by where the text lines sit inside each chip, then ordered each row by reading word fragments across the cuts. Raw pixel matching along the edges was too unreliable to use.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L4"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>Every word is there, but two lines landed in the wrong place: the closing paragraph sits above the list. Text similarity, which counts order, is 88%.</p>
+<p>The agent fixed each chip's orientation with ink projections and letter templates, noticed that chip sizes (62 or 63 px) give away the grid, then ordered rows by reading.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L5"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>Traced each piece's outline and found that neighbouring jagged edges match exactly in shape. It assembled 251 pieces from shape alone, filled the last 5 holes, turned the page upright by eye and threw out every decoy.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L6"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>511 of 937 pieces were assembled into one page. The rest went to the discard pile, which held most of the decoys but also 131 real pieces.</p>
+<p>The agent matched edge shapes and ink in all 8 orientations, grew clusters from groups of four pieces that fit each other, then turned clusters upright by eye and merged them by reading.</p>
+<div class="stats"></div></div></article>
+
+<article class="lvl" data-level="L7"><div class="viz"></div><div>
+<h2 data-fill="title"></h2><p data-fill="lead"></p>
+<p>The agent could not assemble the page. Most pieces sit in a filler grid, and the transcription is a single [?].</p>
+<p>It compared every edge of every piece in all 8 orientations with three different matchers. The best match was rarely better than the runner-up, the per-piece brightness changes hid any shading clues, and its merges mixed text running in different directions.</p>
+<div class="stats"></div></div></article>
+
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What the runs showed</h2>
+<div class="find">
+<div><h3>Jagged confetti was easier than straight chips</h3><p>Level 5 had more pieces, rotations, mirroring and 128 decoys, yet it was solved perfectly in 9 minutes. Every jagged cut is a unique shape, so 434 neighbour pairs matched exactly. Straight chips in level 4 all look alike at the edges, so the agent had to read its way through and took 30 minutes.</p></div>
+<div><h3>Reading beat pixel matching on clean pages</h3><p>On levels 1 to 4 the agents leaned on reading word fragments across the cuts. The one layout mistake, in level 4, was a reading slip: the closing paragraph was stacked above the list.</p></div>
+<div><h3>Lost edges and noise broke the shape trick</h3><p>Once 2 px went missing at every cut, edge shapes stopped matching exactly. Level 6 still put 511 of 937 pieces into one readable page. At level 7 the best match for an edge was rarely better than the second best, and two thirds of the specks were blank.</p></div>
+<div><h3>Effort grew faster than difficulty</h3><p>Level 1 took 43 seconds. Level 6 took an hour and 230 tool calls, and level 7 took 69 minutes before the agent reported about 1% confidence in its answer.</p></div>
+</div>
+<p class="foot" style="margin-top:28px">Limits: one attempt per level, one page and one font, and purely digital cuts with no real paper tearing. Each agent wrote its own tools from scratch. Timings and the code versus looking splits come from each agent's own report.</p>
+</div></section>
+
+<!-- ====================== END OF EDITABLE COPY ====================== -->
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

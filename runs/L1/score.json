@@ -1,0 +1,15 @@
+{
+ "level": "L1",
+ "n_pieces": 6,
+ "content_pieces": 6,
+ "neighbor_pairs": 5,
+ "neighbor_correct": 5,
+ "neighbor_acc": 1.0,
+ "largest_cluster_frac": 1.0,
+ "orientation_acc": 1.0,
+ "text_sim": 1.0,
+ "word_sim": 1.0,
+ "transcription": "Notes from the Night Ferry\nCrossing log, vessel Marigold, 14 March\nThe Marigold left the eastern pier at 11:42 with nineteen\npassengers, two cyclists, and a crate of oranges nobody would\nclaim. The wind came from the north-west at roughly twelve\nknots, which the captain called friendly and the cook called a\nnuisance for soup.\nHalfway across, the radar showed a small contact drifting\nwithout lights. We slowed to four knots and found a rowing boat\ntied to an empty buoy, its oars stowed neatly and a thermos still\nwarm on the bench. No one answered our calls. We logged the\nposition and reported it to the harbour office.\nItems recovered from the rowing boat:\n1. One thermos of sweet black tea\n2. A paperback atlas with page 88 folded\n3. A brass key stamped with the letters K-7\n4. Twelve coins, none of them local\nWe arrived at the western terminal at 02:15, forty minutes late.\nThe oranges, finally, were given to the crew.\n",
+ "verdict": "pass",
+ "notes": "# L1 reconstruction notes\n\n**Input:** 6 PNG strips, each 166-167 x 1010 px, RGB (no alpha), all upright with no rotation or mirroring. None came from a different page, so nothing was discarded.\n\n**Method:**\n1. I made a side-by-side montage of all the strips and looked at it. Every strip was upright. The title fragments (\"Not\", \"es from\", \"the Nigh\", \"t Ferry\") gave the likely order.\n2. A short Python script scored how well each strip's right edge matched each other strip's left edge (mean absolute grey difference). The best chain was 4d32 -> f43c -> 63ce -> a7a0 -> cac2 -> 2fe7, with scores of 9.3, 13.4, 14.1, 13.7 and 2.3, each the best match for its strip. The strip that holds the left margin and the one that holds the right margin are both blank at their outer edges, so their match scored 0. That match was ignored because the visible text fixes which end each strip belongs at.\n3. Placed the strips edge to edge at y=0. The page came out 1000 px wide. The text reads cleanly across every cut.\n\n**Code vs eyes:** About 50/50. One look at the montage gave the orientation and a candidate order. Code confirmed that order with edge scores and built the output. A final look at the reconstruction confirmed it.\n\n**Hardest part:** Nothing was really hard. The only ambiguity was the margin-to-margin edge match, which scores perfectly but is meaningless.\n\n**Confidence:** 99%\n"
+}

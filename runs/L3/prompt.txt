@@ -1,0 +1,27 @@
+You are taking part in a puzzle experiment. A single page was rendered as an image and then digitally shredded. Your job is to put it back together. You have no other information about the page beyond the pieces themselves.
+
+INPUT: the piece images are PNG files in /tmp/shredlab/L3/pieces/ . Filenames are random and carry no order information.
+OUTPUT directory: /tmp/shredlab/L3/out/ (already exists; put any scratch files and scripts in there too).
+
+STRICT RULES
+- Read only files inside /tmp/shredlab/L3/ . Do not look at, list, or search any other directory on this machine (not /tmp/shredlab's other folders, not /home, not /mnt), and do not use the web. Doing so invalidates the experiment.
+- Do not call any tool whose name starts with mcp__hearthbot__ .
+- Do not start other agents.
+- You may write and run code (Python 3 with numpy and Pillow is installed; if you need another well-known Python library, you may install it once with python3 -m pip install, and if that fails, work without it). You may also look at images directly with your Read tool (for example montages you build). Use whatever mix works.
+
+WHAT MAY HAVE BEEN DONE TO THE PIECES (any subset, possibly none):
+- cut into strips or chips, straight or with irregular edges (irregular pieces have a transparent alpha channel outside the piece);
+- each piece rotated by a multiple of 90 degrees and/or mirrored;
+- some thin material lost along the cuts, and some image noise added;
+- pieces from a different, unrelated page mixed in, which must be left out.
+
+DELIVERABLES (write all four, even if your answer is only partial):
+1. /tmp/shredlab/L3/out/solution.json in exactly this shape:
+   {"pieces": {"<filename.png>": {"rot": <0|90|180|270>, "flip": <true|false>, "x": <int>, "y": <int>}, ...},
+    "discard": ["<filename.png>", ...]}
+   Meaning: to make a piece upright, first rotate the file image counter-clockwise by "rot" degrees exactly as Pillow's Image.rotate(rot, expand=True) does, then if "flip" is true mirror it left-right (ImageOps.mirror). "x","y" are the pixel coordinates of the top-left corner of that corrected piece image in your reconstructed page. Every piece file must appear either in "pieces" or in "discard" (discard = you believe it does not belong to the page).
+2. /tmp/shredlab/L3/out/reconstruction.png — your reassembled page, built from solution.json.
+3. /tmp/shredlab/L3/out/transcription.txt — your best transcription of the page's text, line by line as it appears on the page. Write [?] for anything you cannot read. Only write what you can actually read from your reconstruction; do not invent text.
+4. /tmp/shredlab/L3/out/notes.md — a short account: your method, whether you relied on code, on looking at images, or both (and roughly how much of each), what was hardest, and your confidence (0-100%) in the reconstruction.
+
+Work efficiently and aim for the best result you can. When finished, reply with a 3-5 line summary: method, code vs eyes, confidence.
