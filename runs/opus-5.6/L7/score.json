@@ -1,0 +1,18 @@
+{
+ "level": "L7",
+ "n_pieces": 2400,
+ "content_pieces": 416,
+ "neighbor_pairs": 445,
+ "neighbor_correct": 445,
+ "neighbor_acc": 1.0,
+ "largest_cluster_frac": 0.16105769230769232,
+ "orientation_acc": 0.9951923076923077,
+ "decoys": 800,
+ "decoys_rejected": 349,
+ "real_wrongly_discarded": 131,
+ "text_sim": 1.0,
+ "word_sim": 1.0,
+ "transcription": "Notes from the Night Ferry\nCrossing log, vessel Marigold, 14 March\nThe Marigold left the eastern pier at 11:42 with nineteen\npassengers, two cyclists, and a crate of oranges nobody would\nclaim. The wind came from the north-west at roughly twelve\nknots, which the captain called friendly and the cook called a\nnuisance for soup.\nHalfway across, the radar showed a small contact drifting\nwithout lights. We slowed to four knots and found a rowing boat\ntied to an empty buoy, its oars stowed neatly and a thermos still\nwarm on the bench. No one answered our calls. We logged the\nposition and reported it to the harbour office.\nItems recovered from the rowing boat:\n1. One thermos of sweet black tea\n2. A paperback atlas with page 88 folded\n3. A brass key stamped with the letters K-7\n4. Twelve coins, none of them local\nWe arrived at the western terminal at 02:15, forty minutes late.\nThe oranges, finally, were given to the crew.\n",
+ "verdict": "pass",
+ "notes": "# Notes, L7\n\n**Method**\n- 2,400 irregular chips of about 20 px. Every chip needs one of 8 orientations. A constant 6 px strip is missing along every cut.\n- I recognised the typeface by eye as DejaVu Serif and confirmed it by rendering text and matching it to chips: 25 px body, 22 px grey subtitle, 40 px bold title. The font came from the matplotlib package, which I pip-installed into `out/lib`. I also installed numba there. A small letter-bigram table was built from Python's own bundled pydoc text.\n- A Viterbi decoder read the letters on each inked chip and gave its orientation and baseline.\n- Neighbouring chips have exactly matching cut profiles, offset by the 6 px gap. I scored neighbours on cut profile plus text continuity, then grew clusters best-first with look-ahead and beam search.\n- I read the clusters, merged them, and guessed missing words. Guessed words were kept only if the rendered line matched the chips almost to noise level. The known text was then used to place the remaining inked chips.\n- Blank chips were placed by cut shape only, using simulated annealing.\n\n**Code vs eyes**: about 85% code, 15% looking (choosing the font, spotting wrong joins, reading and completing sentences, choosing which clusters to merge).\n\n**Hardest**: blank chips. About 1,500 of the 2,400 have no ink, and one or two cut edges rarely identify a chip uniquely.\n\n**Known weak spots**\n- 266 of the 1,920 placed chips were put in at the end only to fill holes. Many do not fit their neighbours, and some overlap. Treat them as guesses.\n- The bottom of the page (below the last text line), the outer margins and the top right are mostly low confidence.\n- The page size is an assumption (40 columns x 48 rows, about 1000 x 1212 px). I tested for page borders and found no clear answer.\n- A stretch of the horizontal rule at the right is missing; some of its chips are probably in `discard`.\n- `discard` holds 480 chips. The inked ones do not fit this page's text and look like another page. The blank ones there are simply what was left over, so some probably belong to this page.\n- The comma after \"finally\" could be a full stop; both fit equally well and I chose by grammar.\n\n**Confidence**\n- Text and placement of the inked chips: about 97%.\n- Blank chips between text lines: about 75%.\n- Blank chips in margins and at the bottom: about 15-25%.\n- Whole reconstruction: about 60%.\n"
+}
